@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Chat Assistant</title>
+    <link rel="icon" type="image/png" href="/app/services/ChatGPT Image Aug 15, 2025, 04_19_00 PM.png">
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Added onboarding modal -->
+    <div class="modal-overlay" id="onboardingModal">
+        <div class="modal">
+            <h2><i class="fas fa-user-plus"></i> Welcome!</h2>
+            <p>Let's get you started with PDF Chat Assistant</p>
+            <form id="onboardingForm">
+                <div class="form-group">
+                    <label class="form-label" for="usernameInput">Username</label>
+                    <input type="text" id="usernameInput" class="form-input" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="userIdInput">User ID</label>
+                    <input type="text" id="userIdInput" class="form-input" placeholder="Enter your user ID" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="initialNamespaceInput">Initial Namespace</label>
+                    <input type="text" id="initialNamespaceInput" class="form-input" placeholder="default"
+                        value="default">
+                </div>
+                <button type="submit" class="btn-primary">Get Started</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Added comprehensive sidebar with chat history -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1 class="sidebar-title">PDF Assistant</h1>
+            <button class="sidebar-toggle tooltip" id="sidebarToggle" data-tooltip="Toggle sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="user-info">
+            <div class="user-name" id="displayUsername">User</div>
+            <div class="user-namespace">
+                <i class="fas fa-tag"></i>
+                <span id="displayNamespace">default</span>
+            </div>
+            <!-- Added switch user button -->
+            <button class="namespace-btn tooltip" id="switchUserBtn" data-tooltip="Switch user"
+                style="margin-top: 8px; width: 100%;">
+                <i class="fas fa-user-cog"></i>
+                <span style="margin-left: 8px;">Switch User</span>
+            </button>
+        </div>
+
+        <div class="namespace-controls">
+            <div class="namespace-header">
+                <span class="namespace-title">Namespace</span>
+                <div class="namespace-actions">
+                    <button class="namespace-btn tooltip" id="editNamespaceBtn" data-tooltip="Edit namespace">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="namespace-btn tooltip" id="deleteNamespaceBtn" data-tooltip="Delete namespace">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <input type="text" class="namespace-input" id="namespaceInput" placeholder="Enter namespace name">
+        </div>
+
+        <div class="chat-history" id="chatHistory">
+            <!-- Chat history items will be populated here -->
+        </div>
+
+        <!-- Added delete chat controls -->
+        <div class="chat-controls" style="padding: 26px; border-top: 1px solid #e2e8f0; margin-top: auto;">
+            <button class="namespace-btn tooltip" id="deleteChatBtn" data-tooltip="Delete current chat"
+                style="width: 100%; background: #ef4444; color: white; padding:10px">
+                <i class="fas fa-trash-alt"></i>
+                <span style="margin-left: 8px;">Delete Current Chat</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Restructured main content area -->
+    <div class="main-content">
+        <div class="main-header">
+            <div class="main-title">
+                <div class="status-indicator"></div>
+                <span>PDF Chat Assistant</span>
+            </div>
+            <!-- <button class="sidebar-toggle tooltip d-md-none" id="mobileSidebarToggle" data-tooltip="Open menu">
+                <i class="fas fa-bars"></i>
+            </button> -->
+        </div>
+
+        <div class="chat-area">
+            <div class="messages-container" id="messagesContainer">
+                <!-- Added PDF upload center as default view -->
+                <div class="pdf-upload-center" id="pdfUploadCenter">
+                    <div class="upload-icon tooltip" id="uploadIconBtn" data-tooltip="Click to upload PDFs">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="upload-text">Upload your PDF to start searching</div>
+                    <div class="upload-subtitle">
+                        Drag and drop PDF files here or click the icon above to browse files.<br>
+                        Your documents will be processed and ready for intelligent search.
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <textarea class="message-input" id="messageInput" placeholder="Ask about your PDFs..."
+                        rows="1"></textarea>
+
+                    <div class="input-actions">
+                        <input type="file" class="file-input" id="fileInput" accept=".pdf" multiple>
+                        <button class="action-btn tooltip" id="uploadBtn" data-tooltip="Upload PDF files">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </button>
+                        <button class="action-btn send-btn tooltip" id="sendBtn" data-tooltip="Send message">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

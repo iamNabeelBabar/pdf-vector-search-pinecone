@@ -1,0 +1,78 @@
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from typing import List
+import os
+import tempfile
+from services.cleaned import clean_data
+from services.loader import load_file
+from services.splitter import splitted_data
+from langchain_huggingface import HuggingFaceEmbeddings
+from utils.pinecone_insertion import get_pinecone_client, create_index, create_vector, query_namespace
+import uvicorn
+
+app = FastAPI()
+
+# Initialize embedding model (can be reused across requests)
+embed_model = HuggingFaceEmbeddings(model_name='BAAI/bge-small-en-v1.5')
+
+@app.get("/retrieve", response_model=List[str])
+def retrieve_chunks(query: str, namespace: str):
+    """
+    GET endpoint to retrieve chunks from a specific namespace based on the query.
+    """
+    try:
+        results = query_namespace(namespace=namespace, query=query, k=5)  # Adjust k as needed
+        return results
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving chunks: {str(e)}")
+
+@app.post("/upload")
+async def upload_pdf(namespace: str, file: UploadFile = File(...)):
+    """
+    POST endpoint to upload a PDF, process it, and store vectors in the specified namespace.
+    """
+    if not file.filename.endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Uploaded file must be a PDF.")
+
+    try:
+        # Save uploaded file to a temporary path
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+            tmp_file.write(await file.read())
+            file_path = tmp_file.name
+
+        # Load, clean, and split the PDF
+        pages = load_file(file_path)
+        cleaned = clean_data(pages)
+        splitted = splitted_data(cleaned)
+
+        # Get Pinecone client and index
+        pc = get_pinecone_client()
+        index = create_index(pc)  # Creates index if it doesn't exist
+
+        # Create and insert vectors into the namespace
+        create_vector(
+            doc_list=splitted,
+            embed_model=embed_model,
+            index_name=os.getenv("PINECONE_INDEX", "rag-ai"),
+            namespace=namespace
+        )
+
+        # Clean up temporary file
+        os.unlink(file_path)
+
+        return {"message": f"PDF processed and vectors stored in namespace '{namespace}' successfully."}
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        # Clean up temporary file in case of error
+        if 'file_path' in locals():
+            os.unlink(file_path)
+        raise HTTPException(status_code=500, detail=f"Error processing PDF: {str(e)}")
+    
+    
+if __name__ == "__main__":
+    uvicorn.run("main:app", host="127.0.0.1", port=4545, reload=True)
+    
+    
+    
